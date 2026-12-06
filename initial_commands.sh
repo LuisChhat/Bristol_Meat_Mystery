@@ -1,3 +1,4 @@
+#!/bin/bash
 mkdir -p prepared_sequences
 
 cd sequences_by_outlet || exit 1
