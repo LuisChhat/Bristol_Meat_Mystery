@@ -10,7 +10,7 @@ MSc bioinformatics Uni of Bristol report repository and README
 sequences_by_outlet.zip -> raw sequence data
 
 # Software and dependencies
-RStudio (4.6.1): packages: ape (5.8.1), ggplot2 (4.0.4), cluster (2.1.8.3)
+RStudio (R-4.6.1): packages: ape (5.8.1), ggplot2 (4.0.4), cluster (2.1.8.3)
 Python (3.14.6): Biopython (1.88), pandas (3.0.3), matplotlib (3.11.0)
 GitBash and bluepebble (HPC) 
 Clustal Omega 1.2.4
