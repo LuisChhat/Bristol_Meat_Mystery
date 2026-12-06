@@ -1,0 +1,24 @@
+
+   81  pwd
+   82  cd "C:/Users/eb26296/OneDrive - University of Bristol/MysteryMeat/"
+   83  cd sequences_by_outlet
+   84  for outlet in outlet_01 outlet_02 outlet_03 outlet_04 outlet_05 outlet_06 outlet_07 outlet_08; do     cd "$outlet";      for fasta in *.fasta;     do         if [ -f "$fasta" ];         then             sed "s/^>/>${outlet}_/" "$fasta" > "../../prepared/${outlet}_$fasta";         fi;     done;      cd ..; done
+   85  cd sequences_by_outlet
+   86  cd "C:/Users/eb26296/OneDrive - University of Bristol/MysteryMeat/"
+   87  cd sequences_by_outlet
+   88  mkdir -p "prepared_sequences"
+   89  cd "C:/Users/eb26296/OneDrive - University of Bristol/MysteryMeat/"
+   90  mkdir prepared_sequences
+   91  cd sequences_by_outlet
+   92  for outlet in outlet_*; do cd $outlet; for file in *.fasta; do sed "s/^>/>${outlet}_/" $file > ../../prepared_sequence/$file; done; cd ..; done
+   93  for outlet in outlet_*; do cd $outlet; for file in *.fasta; do sed "s/^>/>${outlet}_/" $file > ../../prepared_sequences/$file; done; cd ..; done
+   94  ls prepared_sequences | wc -1
+   95  cd /MysteryMeat
+   96  cd ~/MysteryMeat
+   97  cd "C:/Users/eb26296/OneDrive - University of Bristol/MysteryMeat/"
+   98  ls prepared_sequences | wc -1
+   99  ls prepared_sequences | wc -l
+  100  grep '>' prepared_sequences/*.fasta | head
+
+  129  cd "C:/Users/eb26296/OneDrive - University of Bristol/MysteryMeat"
+  130  history | tail -100 > my_commands.txt

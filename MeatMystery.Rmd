@@ -1,0 +1,233 @@
+---
+title: "MeatMystery"
+author: "luis"
+date: "2026-12-01"
+output: html_document
+---
+```{r}
+library(ggplot2)
+library(cluster)
+```
+
+```{r}
+MM_sequence_alignments <- ape::read.dna("aligned_sequences.fasta", format = "fasta")
+MM_sequence_alignments
+```
+```{r}
+jc_distance_matrix <- ape::dist.dna(
+  MM_sequence_alignments,
+  model = "JC69"
+)
+
+as.matrix(jc_distance_matrix)[1:3, 1:3]
+summary(jc_distance_matrix)
+```
+```{r}
+pcoa_results <- cmdscale(
+  jc_distance_matrix,
+  k = 10,
+  eig = TRUE
+)
+pcoa_df <- as.data.frame(pcoa_results$points)
+colnames(pcoa_df) <- paste0("PCoA", seq_len(ncol(pcoa_df)))
+
+eig <- pcoa_results$eig
+variance <- 100 * eig / sum(eig[eig > 0])
+round(variance[1:10], 1)
+
+pcoa_df$Outlet <- factor(substr(rownames(pcoa_results$points), 1, 9))
+levels(pcoa_df$Outlet)
+```
+```{r}
+p_outlet <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, colour = Outlet)) + 
+  geom_point(size = 3, alpha = 0.8) +
+  labs(
+    x = paste0("PCoA1 (", round(variance[1], 1), "%)"),
+    y = paste0("PCoA2 (", round(variance[2], 1), "%)"),
+    title = "PCoA of sequences coloured by food outlet",
+    colour = "Outlet"
+  ) +
+  theme_classic()
+p_outlet
+ggsave("pcoa_by_outlet.png", p_outlet)
+```
+
+
+```{r}
+pcoa_coords <- pcoa_df[, paste0("PCoA", 1:10)]
+
+pcoa_distance <- dist(pcoa_coords)
+
+set.seed(123)
+
+k_values <- 2:10
+mean_silhouette <- numeric(length(k_values))
+
+for (i in seq_along(k_values)) {
+  
+  km_test <- kmeans(
+    pcoa_coords,
+    centers = k_values[i],
+    nstart = 25
+  )
+  sil <- silhouette(km_test$cluster, pcoa_distance)
+  mean_silhouette[i] <- mean(sil[, "sil_width"])
+  
+}
+
+cbind(k = k_values, mean_silhouette = round(mean_silhouette, 3))
+
+plot(
+  k_values,
+  mean_silhouette,
+  type = "b",
+  pch = 19,
+  xlab = "Number of Clusters (k)",
+  ylab = "Mean Silhouette width",
+  main = "Choosing the Number of Clusters"
+)
+
+optimal_k <- k_values[which.max(mean_silhouette)]
+optimal_k
+```
+
+
+```{r}
+
+set.seed(123)
+
+km_optimal <- kmeans(
+  pcoa_coords,
+  centers = optimal_k,
+  nstart = 25
+)
+
+pcoa_df$Clusters <- factor(km_optimal$cluster)
+
+# size and average width per cluster
+sil_optimal <- silhouette(km_optimal$cluster, pcoa_distance)
+summary(sil_optimal)
+plot(sil_optimal, main = "Silhouette plot")
+```
+```{r}
+p_cluster <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, colour = Clusters)) +
+  geom_point(size = 3, alpha = 0.9) +
+  labs(
+    x = paste0("PCoA1 (", round(variance[1], 1), "%)"),
+    y = paste0("PCoA2 (", round(variance[2], 1), "%)"),
+    title = "K-means clustering of sequences",
+    colour = "Cluster"
+  ) +
+  theme_classic()
+
+p_cluster
+ggsave("pcoa_by_cluster.png", p_cluster)
+```
+```{r}
+
+p_facet <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, colour = Clusters)) +
+  geom_point(size = 3, alpha = 0.9) +
+  facet_wrap(~Outlet) +
+  labs(
+    x = paste0("PCoA1 (", round(variance[1], 1), "%)"),
+    y = paste0("PCoA2 (", round(variance[2], 1), "%)"),
+    title = "Sequence groups within each food outlet",
+    colour = "Cluster"
+  ) +
+  theme_classic()
+
+p_facet
+ggsave("pcoa_clusters_by_outlet.png", p_facet)
+
+
+for (cl in levels(pcoa_df$Clusters)) {
+  cat("Cluster", cl, "- sequences per outlet\n")
+  print(summary(pcoa_df$Outlet[pcoa_df$Clusters == cl]))
+}
+
+pcoa_df$Label <- rownames(pcoa_df)
+head(pcoa_df[, c("Label", "Outlet", "Clusters")], 20)
+```
+```{r}
+
+dist_matrix <- as.matrix(jc_distance_matrix)
+
+pcoa_df$Silhouette <- sil_optimal[, "sil_width"]
+
+rep_labels <- rownames(pcoa_df)[1:optimal_k]
+rep_mean_dist <- numeric(optimal_k)
+
+for (cl in 1:optimal_k) {
+  members <- rownames(pcoa_df)[pcoa_df$Clusters == cl]
+  avg_distance <- numeric(length(members))
+  for (j in seq_along(members)) {
+    avg_distance[j] <- mean(dist_matrix[members[j], members])
+  }
+  best <- which.max(-avg_distance)
+  rep_labels[cl] <- members[best]
+  rep_mean_dist[cl] <- avg_distance[best]
+}
+
+
+
+rep_table <- pcoa_df[rep_labels, c("Label", "Outlet", "Clusters", "Silhouette")]
+rep_table$Mean_JC69_distance <- round(rep_mean_dist, 3)
+rep_table$Silhouette <- round(rep_table$Silhouette, 3)
+rep_table
+
+
+p_rep <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, colour = Clusters)) +
+  geom_point(data = pcoa_df[rep_labels, ], size = 7, colour = "black") +
+  geom_point(size = 3, alpha = 0.9) +
+  labs(
+    x = paste0("PCoA1 (", round(variance[1], 1), "%)"), 
+    y = paste0("PCoA2 (", round(variance[2], 1), "%)"),
+    title = "Representative sequence of each group",
+    colour = "Cluster"
+  ) +
+  theme_classic()
+p_rep
+ggsave("pcoa_representatives.png", p_rep)
+
+
+for (cl in 1:optimal_k) {
+  members <- rownames(pcoa_df)[pcoa_df$Clusters == cl]
+  gap <- numeric(length(members))
+  for (j in seq_along(members)) {
+    gap[j] <- sum ((pcoa_coords[members[j], ] - km_optimal$centers[cl, ])^2)
+  }
+  cat("Cluster", cl, "- closest to k-means centre:", members[which.max(-gap)], "\n")
+}
+
+```
+
+```{r}
+cbind(k = k_values, mean_silhouette = round(mean_silhouette, 3))
+
+```
+
+```{r}
+p_axes34 <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, colour = Clusters)) +
+  geom_point(data = pcoa_df[rep_labels, ], size = 7, colour = "black") +
+  geom_point(size = 3, alpha = 0.9) +
+  labs(
+    x = paste0("PCoA3 (", round(variance[3], 1), "%)"),
+    y = paste0("PCoA4 (", round(variance[4], 1), "%)"),
+    title = "sequence groups on PCoA axes 3 and 4 (black halo = representative)",
+    colour = "Cluster"
+  ) +
+  theme_classic()
+p_axes34
+ggsave("pcoa_axes3_4.png", p_axes34)
+```
+
+
+
+
+
+
+
+
+
+
+
