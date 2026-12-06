@@ -1,56 +1,26 @@
 # Bristol_Meat_Mystery
 Msc bioinformatics Uni of Bristol report repository and README
 
-## Repository contents
+# Repository contents
 1) my_commands.txt -> Git Bash: copies the 100 FASTA files into one folder and adds the outlet name to every header |
 2) Meat_Mystery.sh -> SLURM job (Blue Pebble): aligns all 100 sequences with Clustal Omega
 3) MeatMystery.rmd -> R Markdown: distances, PCoA, k-means, silhouette analysis, representative sequences, plots |
-| `scripts/predict_orfs.ipynb` | Python notebook: ORF prediction and translation for the five representatives |
-| `data/reference_accessions.txt` | The 21 NCBI accessions downloaded (20 references and the outgroup) |
-| `data/name_map.csv` | Short tip names and the full sequence labels |
-| `data/itol_labels.txt` | iTOL labels file that restores the full tip names on the tree |
-| `results/` | Figures, representative proteins and ORFs, alignment files, tree files, BLAST hit tables |
+4) predict_orfs.ipynb -> Python notebook: ORF prediction and translation for the five representative sequences
+sequences_by_outlet.zip -> raw sequence data
 
-The raw sequence data (`sequences_by_outlet.zip`) [FILL: say whether it is included here or where it can be obtained; leave it out if it cannot be redistributed].
 
-## Software and versions
+#How to reproduce the analysis
 
-| Step | Software | Version |
-| --- | --- | --- |
-| Data preparation | Git Bash (`sed`, `grep`) | [FILL: `bash --version`] |
-| DNA alignment | Clustal Omega (`clustalo`), run on Blue Pebble (SLURM) | 1.2.4 |
-| Distances, PCoA, clustering | R / RStudio, packages `ape`, `cluster`, `ggplot2` | [FILL: `R.version.string`, `packageVersion("ape")`, `packageVersion("cluster")`, `packageVersion("ggplot2")`] |
-| ORF prediction | Python, Biopython, pandas, matplotlib, Jupyter | [FILL: `python --version`, `pip list`] |
-| Protein search | NCBI BLASTp (web) | searched [FILL: date] |
-| Protein alignment and tree | phylogeny.fr "A la carte": MUSCLE, BMGE, PhyML | [FILL: PhyML model and support type] |
-| Tree drawing and rooting | iTOL (web) | 7.5 [FILL: confirm on itol.embl.de/about.cgi] |
+1) (BASH-local)
+1. Unzip sequences_by_outlet.zip
+2. In Git Bash, in the folder that contains sequences_by_outlet/, run my_commands.txt
+3. The script creates prepared_sequences/ with one file per sequence and puts the outlet name at the start of each header and it will print the file count (100) and the first few headers.
 
-To install the dependencies:
-
-```
-# R
-install.packages(c("ape", "cluster", "ggplot2"))
-
-# Python
-pip install biopython pandas matplotlib jupyter
-```
-
-## How to reproduce the analysis
-
-Steps marked **MANUAL** use web tools or a text editor and cannot be run from a script. The order matters, because each step uses the previous step's output.
-
-### 1. Prepare the sequences (Git Bash, local)
-1. Unzip `sequences_by_outlet.zip` so that the eight folders `outlet_01` … `outlet_08` are inside a folder called `sequences_by_outlet`.
-2. In Git Bash, in the folder that contains `sequences_by_outlet/`, run `bash scripts/01_prepare_sequences.sh`.
-3. The script creates `prepared_sequences/` with one file per sequence and puts the outlet name at the start of each header, for example `>seq092` becomes `>outlet_08_seq092`. It prints the file count (it should be 100) and the first few headers.
-
-### 2. Align the 100 sequences (Blue Pebble, SLURM)
+2) Align the 100 sequences (Blue Pebble, SLURM, BASH)
 1. Combine the files: `cat prepared_sequences/*.fasta > all_sequences.fasta`.
 2. Copy `all_sequences.fasta` to `~/Mystery_Meat_Data/` on the cluster with `scp`.
-3. Open `scripts/02_align_job.sh` and replace `YOUR_ACCOUNT_CODE` with your own account code. Copy the script to the cluster.
-4. Submit it with `sbatch 02_align_job.sh`. The job runs `clustalo -i ~/Mystery_Meat_Data/all_sequences.fasta -o ~/Mystery_Meat_Data/aligned_sequences.fasta`.
+3. Open `scripts/02_align_job.sh`
    - SLURM settings: partition `teach_cpu`, 1 node, 1 task, 1 hour, 1000 MB memory.
-   - If `clustalo` is not found, load the Clustal Omega module first (version 1.2.4 was used).
 5. Copy `aligned_sequences.fasta` back with `scp` into the folder from which you will run the R notebook.
 
 ### 3. Sequence groups and representatives (R)
@@ -99,27 +69,3 @@ This step was done by hand in a text editor.
 
 ### 9. Outlet distribution
 The clusters present in each outlet come from the cluster-by-outlet plot and the per-cluster counts printed by `MeatMystery.Rmd`:
-
-| Group | Taxon | Outlets |
-| --- | --- | --- |
-| 1 | *Lactiplantibacillus plantarum* | all 8 |
-| 2 | *Staphylococcus aureus* | 01 and 02 only |
-| 3 | *Micrococcus luteus* | 7 (all except 07) |
-| 4 | *Brachybacterium* | all 8 |
-| 5 | *Bifidobacterium longum* | 6 (all except 01 and 03) |
-
-## Reflection: why these tools and decisions
-
-- **Clustal Omega on the cluster for the DNA alignment.** The sequences differ slightly in length, and the distance calculation needs an alignment. Clustal Omega was the tool taught in the practical, and aligning 100 sequences of about 3 kb is better run as a batch job than on a laptop.
-- **Jukes–Cantor distance, PCoA, k-means and silhouette analysis.** These were the methods taught in the R practical. JC69 is simple and suits closely related sequences. PCoA reduces the distance matrix to a few axes, and the silhouette width gives an objective rule for the number of groups instead of reading it off a plot. Axes 3 and 4 separated clusters that overlap on axes 1 and 2, so k-means was run on the first 10 axes and not only on the two plotted ones.
-- **Medoid representatives.** A medoid is a real observed sequence at the centre of its group. It is not distorted by outliers and avoids building a consensus sequence.
-- **ORF method.** The worksheet's "split the translation at stop codons" approach was extended in three ways: both strands, start codons, and complete ORFs only. Allowing GTG and TTG as well as ATG matters because bacterial genes often start with them, and an ATG-only search would have shortened the proteins. Long reverse-strand ORFs in GC-rich groups 3 and 5 (over 600 aa) were rejected because the forward ORF was longer and matched a known protein.
-- **BLASTp, not BLASTn.** Protein searches are more sensitive for distant relatives and give an annotation. Full-length hits with lengths equal to the ORF lengths also checked the ORF boundaries.
-- **Reference and outgroup choice.** References span a range of identities so the tree shows each representative in context. *Thermus thermophilus* is clearly RpoB but belongs to a different phylum from both ingroup phyla, so it roots the tree without aligning poorly.
-- **PhyML in place of BioNJ.** BioNJ produced a negative branch length and collapsed several groups. Maximum likelihood gave non-negative branch lengths and resolved them.
-- **Manual steps (web tools).** BLAST, phylogeny.fr and iTOL were used through their web servers, which cannot be scripted from here. Their settings and the manual FASTA preparation are recorded above so the workflow can be repeated.
-- **Limitations.** One gene (RpoB) cannot separate close species. Each group is represented by one sequence. The references come from BLASTp hits against RefSeq Select, which favours well-sequenced organisms, and no *B. alimentarium* reference is in the tree. There is a single outgroup, and some nodes have weak support (for example 42 for *Bifidobacterium* within the Actinomycetota).
-
-## References
-
-[FILL: copy the reference list from the report, or link to it.]
