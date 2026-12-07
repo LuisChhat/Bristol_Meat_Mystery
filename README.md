@@ -3,7 +3,7 @@ READ ME
 MSc bioinformatics Uni of Bristol report repository and README
 
 # Repository contents
-1) initial_commands.sh -> Git Bash: copies the 100 FASTA files into one folder and adds the outlet name to every header
+1) initial_command.sh -> Git Bash: copies the 100 FASTA files into one folder and adds the outlet name to every header
 2) Meat_Mystery.sh -> SLURM job (Blue Pebble): aligns all 100 sequences with Clustal Omega
 3) MeatMystery.rmd -> R Markdown: distances, PCoA, k-means, silhouette analysis, representative sequences, plots
 4) predict_orfs.ipynb -> Python notebook: ORF prediction and translation for the five representative sequences
@@ -23,7 +23,7 @@ Web Pages:
 # How to reproduce the analysis
 1) (BASH-local)
 1. Unzip sequences_by_outlet_.zip
-2. In Git Bash, in the folder that contains sequences_by_outlet/, run initial_commands.sh
+2. In Git Bash, in the folder that contains sequences_by_outlet/, run initial_command.sh
 3. The script creates prepared_sequences/ with one file per sequence and puts the outlet name at the start of each header and it will print the file count (100) and the first few headers.
 
 2) Align the 100 sequences (Blue Pebble, SLURM, BASH)
