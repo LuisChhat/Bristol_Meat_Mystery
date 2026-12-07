@@ -1,7 +1,7 @@
 #!/bin/bash
 mkdir -p prepared_sequences
 
-cd sequences_by_outlet || exit 1
+cd sequences_by_outlet_
 for outlet in outlet_*; do
     cd "$outlet" || exit 1
     for file in *.fasta; do
