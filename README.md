@@ -52,6 +52,7 @@ Outputs: `representative_proteins.fasta`, `representative_orfs.fasta`, a summary
 1. Open NCBI BLAST, choose BLASTp, and paste the five proteins from `representative_proteins.fasta`.
 2. Database: RefSeq Select proteins (`refseq_select`) for all five proteins. Other settings: after top 2 hits selected (disregarding multi-species hits) change parameters to exclude their genus and increase number of hits to 5000. Then select the top 2 hits (again ignoring multi-species hits).
 3. Record annotation, percent identity, query coverage, E-value and hit length for the selected hits.
+4. List the accession numbers of chosen hits and save for step 7
 
 6) Choose references and the outgroup (MANUAL)
 Four references were chosen per representative from the `refseq_select` BLAST hits to cover a range of relatedness (two closely related, two less closely related), with a specific RpoB annotation and high query coverage. Unclassified entries (for example "Actinomycetota bacterium") and an implausible hit were rejected. The outgroup is *Thermus thermophilus* RpoB (PDB 1IW7, chain C), which is clearly RpoB but belongs to a different phylum and has a similar length (1,119 aa), so it aligns well.
