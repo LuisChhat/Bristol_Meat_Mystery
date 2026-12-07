@@ -67,10 +67,10 @@ This step was done by hand in notepad.
 2. iTOL (7.5): upload the Newick tree, root on the Thermus sequence, rename the labels, highlight the five representatives (yellow) and the outgroup (red) and export the figure.
 
 # REFLECTION:
--Clustal Omega- the sequences differ in lengths, future RStudio statistical tests would not be possible without alignment. Done on BluePebble as taught in class.
--JC69, PCoA, K-means, silhouette width calculation – These are the statistical test taught during class and are recommended for this practical.
+-Clustal Omega- the sequences differ in lengths, future RStudio statistical tests would not be possible without alignment. Done on BluePebble as taught in class. More efficient to align 100 sequences as a batch job rather than individually.
+-JC69, PCoA, K-means, silhouette width calculation – These are the statistical test taught during class and are recommended for this practical. JC69 is useful for closely related sequences, PCoA reduces the distance matrix to a few axes and calculating silhouette width means that we are given an exact number of grouops rather than reading from a graph. In my R script k-mean were run on the first 10 PCoA axes as axes 3 and 4 separated clusters that were overlapped in axes 1 and 2 however due to word limit restraints in the report this data could not be shown.
 -ORF method- Based on class where we split the translation at stop codons but expanded in 3 ways: both strands, start codons and complete ORFs only. Allowing GTG and TTG in addition to ATG is required as these can be start-codons for bacteria.  
--BLASTp- BLASTp was used as it is recommended during class/in worksheets
+-BLASTp- BLASTp was used as it is recommended during class/in worksheets. Allows you to compare a sequence of amino acids to a protein database.
 -Outgroup choice – the chosen outgroup (Thermus thermophilus) belongs to a different phylum so I can root the tree but still has a similar amino acid length so it can align well.
 -PhyML- BioNJ was used originally but gave negative tree branch lengths, I then tested with PhyML and these issues were solved.
 -There are no scripts in this repository for BLAST, phylogeny.fr or iTOL as these were all done on their respective websites with the most updated software, they have available.
