@@ -7,7 +7,7 @@ MSc bioinformatics Uni of Bristol report repository and README
 2) Meat_Mystery.sh -> SLURM job (Blue Pebble): aligns all 100 sequences with Clustal Omega
 3) MeatMystery.rmd -> R Markdown: distances, PCoA, k-means, silhouette analysis, representative sequences, plots
 4) predict_orfs.ipynb -> Python notebook: ORF prediction and translation for the five representative sequences
-sequences_by_outlet.zip -> raw sequence data
+sequences_by_outlet_.zip -> raw sequence data
 
 # Software and dependencies
 RStudio (R-4.6.1): packages: ape (5.8.1), ggplot2 (4.0.4), cluster (2.1.8.3)
