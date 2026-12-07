@@ -22,7 +22,7 @@ Web Pages:
 
 # How to reproduce the analysis
 1) (BASH-local)
-1. Unzip sequences_by_outlet.zip
+1. Unzip sequences_by_outlet_.zip
 2. In Git Bash, in the folder that contains sequences_by_outlet/, run initial_commands.sh
 3. The script creates prepared_sequences/ with one file per sequence and puts the outlet name at the start of each header and it will print the file count (100) and the first few headers.
 
